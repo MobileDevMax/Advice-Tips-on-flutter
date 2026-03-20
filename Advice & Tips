@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(AdviceApp());
+
+class AdviceApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Advice & Tips',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: AdviceHomePage(),
+    );
+  }
+}
+
+class AdviceHomePage extends StatefulWidget {
+  @override
+  _AdviceHomePageState createState() => _AdviceHomePageState();
+}
+
+class _AdviceHomePageState extends State<AdviceHomePage> {
+  List<String> adviceList = [
+    'Stay positive and keep learning!',
+    'Always review your code before running.',
+    'Take regular breaks to stay productive.',
+  ];
+
+  void _navigateToAddAdvice() async {
+    final newAdvice = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => AddAdvicePage()),
+    );
+
+    if (newAdvice != null && newAdvice.trim().isNotEmpty) {
+      setState(() {
+        adviceList.add(newAdvice);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Advice & Recommendations'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.add),
+            onPressed: _navigateToAddAdvice,
+            tooltip: 'Add Advice',
+          ),
+        ],
+      ),
+      body: adviceList.isEmpty
+          ? Center(child: Text('No advice yet. Tap + to add your tips!'))
+          : ListView.builder(
+              itemCount: adviceList.length,
+              itemBuilder: (context, index) {
+                final advice = adviceList[index];
+                return Card(
+                  margin: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: ListTile(
+                    leading: Icon(Icons.lightbulb_outline),
+                    title: Text(advice),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
+
+class AddAdvicePage extends StatefulWidget {
+  @override
+  _AddAdvicePageState createState() => _AddAdvicePageState();
+}
+
+class _AddAdvicePageState extends State<AddAdvicePage> {
+  final _controller = TextEditingController();
+
+  void _submitAdvice() {
+    final adviceText = _controller.text;
+    if (adviceText.trim().isNotEmpty) {
+      Navigator.pop(context, adviceText);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Please enter some advice')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Add New Advice'),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: _controller,
+              decoration: InputDecoration(
+                labelText: 'Your Advice',
+                border: OutlineInputBorder(),
+              ),
+              autofocus: true,
+              onSubmitted: (_) => _submitAdvice(),
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: _submitAdvice,
+              child: Text('Add Advice'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
